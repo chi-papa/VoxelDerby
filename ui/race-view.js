@@ -7,7 +7,6 @@
   var TE = global.TrackEngine;
 
   var animId = null;
-  var currentPhase = 'select'; // 'select' | 'paddock' | 'parade' | 'race' | 'result'
   var activeRace = null;
   var activeHorse = null;
   var camMode = 'auto';
@@ -81,26 +80,29 @@
     });
   }
 
-  // パドック（障害物のないやや高めの斜め上カメラ＋「とまーれー！」）
+  // パドック（カメラ位置・馬の軌道を完璧に最適化）
   function launchPaddockScene() {
     stopLoop();
     var root = document.getElementById('view-race');
-    var mounted = false;
+    if (!activeRace) activeRace = K.getRegistry('races')[0];
+    if (!activeHorse) {
+      var st = K.getState();
+      activeHorse = st.ownedHorses.filter(function (h) { return h.role === 'active'; })[0];
+    }
 
     root.innerHTML =
       '<div class="card">' +
         '<div class="card-header">' +
-          '<div><h2 class="card-title">パドック：' + activeRace.name + '</h2><div class="card-sub">出走馬：' + activeHorse.name + '（やや高めの斜め上カメラ）</div></div>' +
+          '<div><h2 class="card-title">パドック：' + activeRace.name + '</h2><div class="card-sub">出走馬：' + activeHorse.name + '（斜め上から見下ろし）</div></div>' +
           '<div class="btn-row">' +
             '<button id="btn-tomare" class="btn btn-surface btn-sm">📣 とまーれー！（騎乗）</button>' +
             '<button id="btn-to-race" class="btn btn-primary btn-sm">本馬場・レースへ ▶</button>' +
           '</div>' +
         '</div>' +
-        '<div id="race-3d-mount" style="width:100%;height:420px;border-radius:14px;overflow:hidden;background:#6ebef7;"></div>' +
+        '<div id="race-3d-mount" style="width:100%;height:380px;border-radius:14px;overflow:hidden;background:#88ccf8;"></div>' +
       '</div>';
 
     document.getElementById('btn-tomare').addEventListener('click', function (e) {
-      mounted = true;
       e.target.textContent = '騎乗完了！';
       e.target.disabled = true;
       K.toast('📣 とまーれー！騎手が騎乗しました');
@@ -109,27 +111,33 @@
 
     if (typeof window.THREE === 'undefined') return;
     var box = document.getElementById('race-3d-mount');
+    var w = box.clientWidth || 640, h = 380;
+
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0x88ccf8);
-    var camera = new THREE.PerspectiveCamera(45, (box.clientWidth || 640) / 420, 0.3, 400);
-    // 障害物を避けたやや高めの斜め上カメラ
-    camera.position.set(16, 15.5, 24);
-    camera.lookAt(0, 1.5, 0);
+
+    var camera = new THREE.PerspectiveCamera(40, w / h, 0.3, 400);
+    // パドック中央(0, 0.8, 0)を、斜め上(0, 10.5, 15.0)から見下ろす
+    camera.position.set(0, 10.5, 15.0);
+    camera.lookAt(0, 0.8, 0);
 
     var renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(box.clientWidth || 640, 420, false);
+    renderer.setSize(w, h, false);
+    box.innerHTML = '';
     box.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3b8c3e, 0.95));
-    var sun = new THREE.DirectionalLight(0xfff7e2, 1.15); sun.position.set(25, 40, 20); scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3b8c3e, 1.0));
+    var sun = new THREE.DirectionalLight(0xfff7e2, 1.2);
+    sun.position.set(15, 30, 15);
+    scene.add(sun);
 
-    var ground = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.3, 36), new THREE.MeshLambertMaterial({ color: 0x38414e }));
+    var ground = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 0.3, 36), new THREE.MeshLambertMaterial({ color: 0x38414e }));
     ground.position.y = -0.15; scene.add(ground);
-    var lawn = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 0.36, 32), new THREE.MeshLambertMaterial({ color: 0x3ab04a }));
+    var lawn = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 0.36, 32), new THREE.MeshLambertMaterial({ color: 0x3ab04a }));
     lawn.position.y = -0.12; scene.add(lawn);
 
-    var jockey = K.getById('jockeys', activeHorse.jockeyId);
+    var jockey = K.getById('jockeys', activeHorse.jockeyId) || K.getRegistry('jockeys')[0];
     var rig = VF.create3DHorse(THREE, activeHorse, jockey);
     scene.add(rig.root);
 
@@ -138,20 +146,34 @@
       if (!document.body.contains(renderer.domElement)) return;
       animId = requestAnimationFrame(loop);
       var t = clock.getElapsedTime();
-      var ang = t * 0.35;
-      rig.root.position.set(Math.cos(ang) * 14, 0, Math.sin(ang) * 14);
-      rig.root.rotation.y = -ang;
+      
+      var ang = t * 0.26;
+      var radius = 6.2;
+      var px = Math.cos(ang) * radius;
+      var pz = Math.sin(ang) * radius;
+      rig.root.position.set(px, 0, pz);
+
+      var nextAng = ang + 0.05;
+      rig.root.lookAt(Math.cos(nextAng) * radius, 0.1, Math.sin(nextAng) * radius);
+
       VF.animate3DHorse(rig, t, 'walk');
       renderer.render(scene, camera);
     }
     loop();
   }
 
-  // 3Dレース本番
+  // 3Dレース本番（初期化時の不具合を完全解消）
   function launch3DRaceScene() {
     stopLoop();
     camMode = 'auto';
     var root = document.getElementById('view-race');
+    var st = K.getState();
+
+    if (!activeRace) activeRace = K.getRegistry('races')[0];
+    if (!activeHorse) {
+      activeHorse = st.ownedHorses.filter(function (h) { return h.role === 'active'; })[0];
+    }
+
     var coursePlugin = K.getById('courses', activeRace.courseId);
 
     root.innerHTML =
@@ -186,6 +208,7 @@
     var renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
+    box.innerHTML = '';
     box.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3b8c3e, 0.9));
@@ -197,7 +220,6 @@
     var sampler = TE.createCourseSampler(coursePlugin, activeRace.distance);
     TE.buildTrackRibbon(THREE, scene, sampler, (coursePlugin && coursePlugin.surfaceVisual) || activeRace.surface);
 
-    // コース固有ランドマーク構築（第5回プラグイン連携フック）
     var sceneryRefs = (coursePlugin && typeof coursePlugin.buildScenery === 'function')
       ? coursePlugin.buildScenery(THREE, scene, sampler) : null;
 
@@ -225,6 +247,7 @@
       });
 
       runners.forEach(function (r) {
+        if (!r.meshRig || !r.meshRig.root) return;
         var sp = sampler.sample(sampler.S_START + r.traveled, r.lane);
         r.meshRig.root.position.set(sp.x, sp.y + 0.1, sp.z);
         r.meshRig.root.lookAt(sp.x + sp.tx * 5, sp.y + 0.1 + sp.ty * 5, sp.z + sp.tz * 5);
@@ -237,7 +260,7 @@
       }
 
       var sorted = runners.slice().sort(function (a, b) { return b.traveled - a.traveled; });
-      var leader = sorted[0];
+      var leader = sorted[0] || runners[0];
       var rem = Math.max(0, Math.round(activeRace.distance - leader.traveled));
 
       var camLabel = TE.updateRaceCamera(THREE, camera, sampler, leader, rem, camMode, dt, smoothPos, smoothLook);
