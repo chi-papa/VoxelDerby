@@ -46,11 +46,18 @@
       horses = [];
       var line1 = 'VOXEL';
       var line2 = 'DERBY';
-      var cell = Math.max(8, Math.min(18, Math.floor(Math.min(w / 36, h / 26))));
-      var topY = Math.max(76, h * 0.15);
+
+      // スマホ縦画面でも絶対に左右・上下にはみ出さないセルサイズ計算
+      var totalCols = 29; // 5文字 × 6 - 1
+      var maxCellW = Math.floor((w * 0.86) / totalCols);
+      var maxCellH = Math.floor((h * 0.32) / 12);
+      var cell = Math.max(5, Math.min(16, maxCellW, maxCellH));
+
+      // 上部バッジのすぐ下〜画面中央より上に綺麗に収める
+      var blockHeight = cell * 11.4;
+      var topY = Math.max(56, (h * 0.48 - blockHeight) * 0.5 + 24);
 
       function addLine(str, yBase) {
-        var totalCols = str.length * 6 - 1;
         var startX = (w - totalCols * cell) * 0.5;
         for (var ci = 0; ci < str.length; ci++) {
           var bmp = FONT[str[ci]];
@@ -60,8 +67,8 @@
                 var tx = startX + (ci * 6 + c) * cell;
                 var ty = yBase + r * cell;
                 horses.push({
-                  x: -40 - Math.random() * w * 0.8,
-                  y: ty + (Math.random() - 0.5) * 90,
+                  x: -30 - Math.random() * w * 0.6,
+                  y: ty + (Math.random() - 0.5) * 60,
                   tx: tx,
                   ty: ty,
                   size: cell,
@@ -80,8 +87,8 @@
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = canvas.clientWidth || window.innerWidth;
+      h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -172,7 +179,6 @@
     var st = K.getState();
     if (!st) return;
 
-    // Farm View Placeholder (replaced in Step 3 by ui/farm-view.js)
     var farmEl = document.getElementById('view-farm');
     if (!farmEl.dataset.mountedByPlugin) {
       var horseCards = st.ownedHorses.map(function (h) {
@@ -184,18 +190,18 @@
       }).join('');
       farmEl.innerHTML =
         '<div class="card"><div class="card-header"><h2 class="card-title">🏡 ' + st.farmName + '（牧場ホーム）</h2><span class="card-sub">所有馬 ' + st.ownedHorses.length + '頭</span></div>' +
-        '<p class="card-sub" style="margin:0;">4〜5月は種付けシーズン、7月は当歳馬セールが開催されます。（第2〜3回で種付け・セリ・3D馬プレビューを接続します）</p></div>' +
+        '<p class="card-sub" style="margin:0;">4〜5月は種付けシーズン、7月は当歳馬セールが開催されます。</p></div>' +
         '<div class="grid-cards">' + horseCards + '</div>';
     }
 
     var stableEl = document.getElementById('view-stable');
     if (!stableEl.dataset.mountedByPlugin) {
-      stableEl.innerHTML = '<div class="card"><h2 class="card-title">🏇 厩舎（2歳から入厩可能）</h2><p class="card-sub">第2〜3回で厩務員コメント・調教師の開放とお任せ調教・レース提案UIを接続します。</p></div>';
+      stableEl.innerHTML = '<div class="card"><h2 class="card-title">🏇 厩舎（2歳から入厩可能）</h2><p class="card-sub">入厩している馬はいません。</p></div>';
     }
 
     var raceEl = document.getElementById('view-race');
     if (!raceEl.dataset.mountedByPlugin) {
-      raceEl.innerHTML = '<div class="card"><h2 class="card-title">🏁 レース＆パドック</h2><p class="card-sub">第4〜5回でパドック・本馬場入場・全15競馬場の3Dレースを接続します。</p></div>';
+      raceEl.innerHTML = '<div class="card"><h2 class="card-title">🏁 レース＆パドック</h2><p class="card-sub">現役馬が入厩すると出走できます。</p></div>';
     }
 
     var pedEl = document.getElementById('view-pedigree');
