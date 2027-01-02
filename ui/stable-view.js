@@ -37,7 +37,6 @@
     var comments = Tr.getGroomComments(horse);
     var compat = Jk.evaluateBuffReceptivity(horse, jockey);
 
-    // 3カ月以上の間隔チェック（数値は出さず「休み明け」として通知）
     var layoffNote = (horse.lastRaceMonthIndex !== null && (st.monthIndex - horse.lastRaceMonthIndex) >= 3)
       ? '<span style="color:var(--gold);font-weight:700;">※ 休み明け（鉄砲得意な騎手だと安心）</span>' : '';
 
@@ -58,7 +57,6 @@
       '<div class="card">' +
         '<div class="card-header"><h2 class="card-title">🏇 厩舎（お任せ調教）</h2><div class="btn-row">' + tabsHtml + '</div></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">' +
-          // 左：3D/SVGビジュアル＋厩務員コメント
           '<div>' +
             '<div id="stable-3d-stage" style="width:100%;height:220px;border-radius:14px;background:var(--bg-surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>' +
             '<div style="margin-top:12px;padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border);">' +
@@ -68,7 +66,6 @@
             '</div>' +
           '</div>' +
 
-          // 右：調教師・騎手・レース提案
           '<div style="display:flex;flex-direction:column;gap:14px;">' +
             '<div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border);">' +
               '<div class="card-sub">担当調教師（調教はお任せ）</div>' +
@@ -151,8 +148,9 @@
     var w = box.clientWidth || 320;
     var h = box.clientHeight || 220;
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 60);
-    camera.position.set(3.6, 2.2, 4.0);
+    var camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
+    // 馬と騎手の全身が余裕をもって収まる距離に調整
+    camera.position.set(5.4, 3.1, 5.8);
     camera.lookAt(0, 1.45, 0);
 
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
