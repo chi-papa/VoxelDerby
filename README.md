@@ -1,42 +1,27 @@
-<ul>
-  <li><strong>voxel-derby/</strong>
-    <ul>
-      <li>index.html</li>
-      <li><strong>core/</strong>
-        <ul>
-          <li>kernel.js</li>
-          <li>balance-config.js</li>
-          <li>time-engine.js</li>
-          <li>voxel-factory.js</li>
-          <li>track-engine.js</li>
-          <li>race-physics.js</li>
-        </ul>
-      </li>
-      <li><strong>plugins/</strong>
-        <ul>
-          <li>courses/（全15コース）</li>
-          <li>scenes/
-            <ul>
-              <li>paddock.js</li>
-              <li>post-parade.js</li>
-              <li>race-3d.js</li>
-            </ul>
-          </li>
-          <li>pedigree.js</li>
-          <li>jockeys.js</li>
-          <li>trainers.js</li>
-          <li>races-2027.js</li>
-          <li>owner.js</li>
-        </ul>
-      </li>
-      <li><strong>ui/</strong>
-        <ul>
-          <li>title-screen.js</li>
-          <li>farm-view.js</li>
-          <li>stable-view.js</li>
-          <li>race-hud.js</li>
-        </ul>
-      </li>
-    </ul>
-  </li>
-</ul>
+<pre>
+voxel-derby/<br>
+├── index.html<br>
+├── core/<br>
+│   ├── kernel.js<br>
+│   ├── balance-config.js<br>
+│   ├── time-engine.js<br>
+│   ├── voxel-factory.js<br>
+│   ├── track-engine.js<br>
+│   └── race-physics.js<br>
+├── plugins/<br>
+│   ├── courses/<br>
+│   ├── scenes/<br>
+│   │   ├── paddock.js<br>
+│   │   ├── post-parade.js<br>
+│   │   └── race-3d.js<br>
+│   ├── pedigree.js<br>
+│   ├── jockeys.js<br>
+│   ├── trainers.js<br>
+│   ├── races-2027.js<br>
+│   └── owner.js<br>
+└── ui/<br>
+    ├── title-screen.js<br>
+    ├── farm-view.js<br>
+    ├── stable-view.js<br>
+    └── race-hud.js
+</pre>
