@@ -175,22 +175,26 @@
   <input id="file-import-input" type="file" accept=".json" class="hidden" />
   <div id="toast" class="toast"></div>
 
-  <!-- Core Scripts -->
+  <!-- Core -->
   <script src="core/balance-config.js"></script>
   <script src="core/kernel.js"></script>
   <script src="core/time-engine.js"></script>
-  <script src="ui/title-screen.js"></script>
+  <script src="core/voxel-factory.js"></script>
   <script src="core/race-physics.js"></script>
   <script src="core/track-engine.js"></script>
-  <script src="ui/race-view.js"></script>
 
+  <!-- Plugins -->
   <script src="plugins/pedigree.js"></script>
   <script src="plugins/jockeys.js"></script>
   <script src="plugins/trainers.js"></script>
   <script src="plugins/races-2027.js"></script>
-  <!-- </body> 直前の core/ 読み込み後に追加 -->
-  <script src="core/voxel-factory.js"></script>
+  <script src="plugins/courses/all-courses.js"></script>
+
+  <!-- UI -->
   <script src="ui/farm-view.js"></script>
   <script src="ui/stable-view.js"></script>
+  <script src="ui/race-view.js"></script>
+  <script src="ui/title-screen.js"></script>
+
 </body>
 </html>
