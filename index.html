@@ -6,6 +6,8 @@
   <title>VoxelDerby — ボクセル競馬ゲーム</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f54'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%232c8c6b' stroke-width='2'/%3E%3Crect x='13' y='16' width='8' height='32' rx='1' fill='%23231814'/%3E%3Crect x='17' y='12' width='7' height='10' rx='1' fill='%23231814'/%3E%3Crect x='18' y='32' width='18' height='22' fill='%238b4b28'/%3E%3Crect x='18' y='32' width='6' height='22' fill='%236b371b'/%3E%3Crect x='24' y='10' width='6' height='9' fill='%236b371b'/%3E%3Crect x='31' y='11' width='6' height='8' fill='%238b4b28'/%3E%3Crect x='21' y='18' width='24' height='18' fill='%23a65b31'/%3E%3Crect x='21' y='18' width='24' height='4' fill='%23bd6d3f'/%3E%3Crect x='41' y='22' width='13' height='13' fill='%23472a1d'/%3E%3Crect x='41' y='22' width='13' height='3' fill='%235e3928'/%3E%3Crect x='49' y='27' width='3' height='3' fill='%23231814'/%3E%3Crect x='36' y='19' width='5' height='6' fill='%23fffdf9'/%3E%3Crect x='34' y='25' width='4' height='4' fill='%23171312'/%3E%3Crect x='34' y='25' width='1.5' height='1.5' fill='%23ffffff'/%3E%3Crect x='20' y='45' width='18' height='4' fill='%23e0a94d'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
+    <!-- <head> 内に追加 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <!-- =====================================================================
@@ -182,6 +184,9 @@
   <script src="plugins/jockeys.js"></script>
   <script src="plugins/trainers.js"></script>
   <script src="plugins/races-2027.js"></script>
-
+  <!-- </body> 直前の core/ 読み込み後に追加 -->
+  <script src="core/voxel-factory.js"></script>
+  <script src="ui/farm-view.js"></script>
+  <script src="ui/stable-view.js"></script>
 </body>
 </html>
